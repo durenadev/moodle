@@ -46,8 +46,52 @@ require_once($CFG->dirroot . '/calendar/tests/helpers.php');
 #[\PHPUnit\Framework\Attributes\CoversFunction('moodlenet_migrate_profile_field')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('upgrade_migrate_classic_theme_to_boost')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('upgrade_penalty_calculation_freeze')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('upgrade_wspasswordlogin_setting')]
 #[\PHPUnit\Framework\Attributes\CoversFunction('upgrade_ai_migrate_action_names')]
 final class upgradelib_test extends advanced_testcase {
+
+    /**
+     * Test the initial value of enablewspasswordlogin set by upgrade_wspasswordlogin_setting().
+     *
+     * @param int|false $typeoflogin The existing tool_mobile typeoflogin value, false if unset.
+     * @param bool $customservice Whether a custom external service exists.
+     * @param int $expected The expected enablewspasswordlogin value.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('upgrade_wspasswordlogin_setting_provider')]
+    public function test_upgrade_wspasswordlogin_setting(int|false $typeoflogin, bool $customservice, int $expected): void {
+        global $DB;
+
+        $this->resetAfterTest();
+        if ($typeoflogin === false) {
+            unset_config('typeoflogin', 'tool_mobile');
+        } else {
+            set_config('typeoflogin', $typeoflogin, 'tool_mobile');
+        }
+        if ($customservice) {
+            $DB->insert_record('external_services', (object) [
+                'name' => 'Custom', 'shortname' => 'custom', 'enabled' => 1, 'restrictedusers' => 0,
+                'downloadfiles' => 0, 'uploadfiles' => 0, 'timecreated' => time(), 'timemodified' => time(),
+            ]);
+        }
+
+        upgrade_wspasswordlogin_setting();
+        $this->assertEquals($expected, (int) get_config('core', 'enablewspasswordlogin'));
+    }
+
+    /**
+     * Data provider for test_upgrade_wspasswordlogin_setting().
+     *
+     * @return array
+     */
+    public static function upgrade_wspasswordlogin_setting_provider(): array {
+        return [
+            'Unset typeoflogin keeps the endpoint enabled' => [false, false, 1],
+            'Via the app keeps the endpoint enabled' => [1, false, 1],
+            'Browser login without custom services disables the endpoint' => [2, false, 0],
+            'Embedded browser login without custom services disables the endpoint' => [3, false, 0],
+            'Browser login with a custom service keeps the endpoint enabled' => [2, true, 1],
+        ];
+    }
 
     /**
      * Test the {@link upgrade_stale_php_files_present() function
