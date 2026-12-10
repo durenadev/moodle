@@ -2507,5 +2507,12 @@ function xmldb_main_upgrade($oldversion) {
         upgrade_main_savepoint(true, 2026112400.01);
     }
 
+    if ($oldversion < 2026120300.01) {
+        upgrade_wspasswordlogin_setting();
+
+        // Main savepoint reached.
+        upgrade_main_savepoint(true, 2026120300.01);
+    }
+
     return true;
 }

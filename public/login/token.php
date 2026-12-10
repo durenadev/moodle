@@ -34,6 +34,11 @@ if (!$CFG->enablewebservices) {
     throw new moodle_exception('enablewsdescription', 'webservice');
 }
 
+if (empty($CFG->enablewspasswordlogin)) {
+    // Do not disclose that the endpoint has been disabled.
+    throw new moodle_exception('invalidlogin');
+}
+
 if (isset($_GET['username']) || isset($_GET['password'])) {
     throw new coding_exception('Username and password can only be sent via POST parameters for security reasons.');
 }

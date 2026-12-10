@@ -689,6 +689,20 @@ if ($hassiteconfig) {
     $temp->add(new admin_setting_configcheckbox('enablewsdocumentation', new lang_string('enablewsdocumentation', 'admin'),
         new lang_string('configenablewsdocumentation', 'admin', $wsdoclink), false));
 
+    $setting = new admin_setting_configcheckbox(
+        'enablewspasswordlogin',
+        new lang_string('enablewspasswordlogin', 'admin'),
+        new lang_string('configenablewspasswordlogin', 'admin'),
+        false
+    );
+    $setting->set_updatedcallback(function () {
+        // Password login is the only way the app can log in with "Via the app", so move it to the embedded browser.
+        if (\tool_mobile\api::reset_typeoflogin_without_wspasswordlogin()) {
+            \core\notification::warning(get_string('enablewspasswordlogin_typeoflogin', 'admin'));
+        }
+    });
+    $temp->add($setting);
+
     $ADMIN->add('webservicesettings', $temp);
 
     $plugins = core_plugin_manager::instance()->get_plugins_of_type('webservice');

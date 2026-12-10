@@ -500,16 +500,18 @@ if ($hassiteconfig || has_capability('moodle/site:configview', context_system::i
         ));
     }
 
-    $options = [
-        tool_mobile\api::LOGIN_VIA_APP => new lang_string('loginintheapp', 'tool_mobile'),
-        tool_mobile\api::LOGIN_VIA_BROWSER => new lang_string('logininthebrowser', 'tool_mobile'),
-        tool_mobile\api::LOGIN_VIA_EMBEDDED_BROWSER => new lang_string('loginintheembeddedbrowser', 'tool_mobile'),
-    ];
+    $options = [];
+    // The "Via the app" option relies on login/token.php, so only offer it when that endpoint is enabled.
+    if (!empty($CFG->enablewspasswordlogin)) {
+        $options[tool_mobile\api::LOGIN_VIA_APP] = new lang_string('loginintheapp', 'tool_mobile');
+    }
+    $options[tool_mobile\api::LOGIN_VIA_BROWSER] = new lang_string('logininthebrowser', 'tool_mobile');
+    $options[tool_mobile\api::LOGIN_VIA_EMBEDDED_BROWSER] = new lang_string('loginintheembeddedbrowser', 'tool_mobile');
     $temp->add(new admin_setting_configselect(
         'tool_mobile/typeoflogin',
         new lang_string('typeoflogin', 'tool_mobile'),
         new lang_string('typeoflogin_desc', 'tool_mobile'),
-        1,
+        tool_mobile\api::LOGIN_VIA_EMBEDDED_BROWSER,
         $options
     ));
 

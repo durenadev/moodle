@@ -443,6 +443,24 @@ function upgrade_plugin_savepoint($result, $version, $type, $plugin, $allowabort
 }
 
 /**
+ * Sets the initial value of enablewspasswordlogin when the setting is introduced.
+ *
+ * The web service password login endpoint (login/token.php) was available before this setting existed, as long as
+ * web services and the mobile web service were enabled. It is disabled when the mobile web service is not enabled,
+ * and also when the mobile app already uses a browser login and no custom services exist, which suggests that no
+ * other clients rely on the endpoint.
+ *
+ * @return void
+ */
+function upgrade_wspasswordlogin_setting(): void {
+    $wsenabled = !empty(get_config('core', 'enablemobilewebservice'));
+    $typeoflogin = (int) get_config('tool_mobile', 'typeoflogin');
+    $usesbrowserlogin = in_array($typeoflogin, [\tool_mobile\api::LOGIN_VIA_BROWSER, \tool_mobile\api::LOGIN_VIA_EMBEDDED_BROWSER]);
+    $enable = $wsenabled && !$usesbrowserlogin;
+    set_config('enablewspasswordlogin', $enable ? 1 : 0);
+}
+
+/**
  * Detect if there are leftovers in PHP source files.
  *
  * Paths are relative to $CFG->dirroot (from 5.1 onwards, that means

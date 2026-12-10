@@ -73,6 +73,24 @@ class api {
     const AUTOLOGOUT_CUSTOM = 2;
 
     /**
+     * Switches the mobile app login from "Via the app" to the embedded browser when password login is disabled.
+     *
+     * The app can only log in with "Via the app" through login/token.php, so this is called when enablewspasswordlogin changes.
+     *
+     * @return bool True if the type of login was changed.
+     */
+    public static function reset_typeoflogin_without_wspasswordlogin(): bool {
+        if (
+            !empty(get_config('core', 'enablewspasswordlogin'))
+            || (int) get_config('tool_mobile', 'typeoflogin') !== self::LOGIN_VIA_APP
+        ) {
+            return false;
+        }
+        set_config('typeoflogin', self::LOGIN_VIA_EMBEDDED_BROWSER, 'tool_mobile');
+        return true;
+    }
+
+    /**
      * Return the current or provided subscription plan in a normalised format.
      *
      * If the provided data is missing or malformed and $loadfromapi is true, cached subscription information is requested.
@@ -275,6 +293,7 @@ class api {
             'authnoneenabled' => (int) \core\di::get(\core\authentication::class)->is_enabled('none'),
             'enablewebservices' => $CFG->enablewebservices,
             'enablemobilewebservice' => $CFG->enablemobilewebservice,
+            'enablewspasswordlogin' => (int) !empty($CFG->enablewspasswordlogin),
             'maintenanceenabled' => $CFG->maintenance_enabled,
             'maintenancemessage' => $maintenancemessage,
             'mobilecssurl' => !empty($CFG->mobilecssurl) ? $CFG->mobilecssurl : '',
@@ -306,7 +325,11 @@ class api {
         $typeoflogin = get_config('tool_mobile', 'typeoflogin');
         // Not found, edge case.
         if ($typeoflogin === false) {
-            $typeoflogin = self::LOGIN_VIA_APP; // Defaults to via app.
+            $typeoflogin = self::LOGIN_VIA_EMBEDDED_BROWSER; // Defaults to via embedded browser.
+        }
+        // "Via the app" relies on login/token.php, so report the embedded browser when that endpoint is disabled.
+        if ((int) $typeoflogin === self::LOGIN_VIA_APP && empty($CFG->enablewspasswordlogin)) {
+            $typeoflogin = self::LOGIN_VIA_EMBEDDED_BROWSER;
         }
         $settings['typeoflogin'] = $typeoflogin;
 

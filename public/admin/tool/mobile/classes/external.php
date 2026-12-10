@@ -148,6 +148,11 @@ class external extends external_api {
                 'authnoneenabled' => new external_value(PARAM_INT, 'Whether auth none is enabled.'),
                 'enablewebservices' => new external_value(PARAM_INT, 'Whether Web Services are enabled.'),
                 'enablemobilewebservice' => new external_value(PARAM_INT, 'Whether the Mobile service is enabled.'),
+                'enablewspasswordlogin' => new external_value(
+                    PARAM_INT,
+                    'Whether the login/token.php password login endpoint is enabled.',
+                    VALUE_OPTIONAL
+                ),
                 'maintenanceenabled' => new external_value(PARAM_INT, 'Whether site maintenance is enabled.'),
                 'maintenancemessage' => new external_value(PARAM_RAW, 'Maintenance message.'),
                 'logourl' => new external_value(PARAM_URL, 'The site logo URL', VALUE_OPTIONAL),

@@ -28,7 +28,46 @@ namespace tool_mobile;
 #[\PHPUnit\Framework\Attributes\CoversMethod(\tool_mobile\api::class, 'is_premium_or_bma_plan')]
 #[\PHPUnit\Framework\Attributes\CoversMethod(\tool_mobile\api::class, 'contains_matomo_tracking')]
 #[\PHPUnit\Framework\Attributes\CoversMethod(\tool_mobile\api::class, 'has_matomo_additional_html')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(\tool_mobile\api::class, 'reset_typeoflogin_without_wspasswordlogin')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(\tool_mobile\api::class, 'get_public_config')]
 final class api_test extends \core_external\tests\externallib_testcase {
+    /**
+     * Test that the public config reports the embedded browser when "Via the app" is set but password login is disabled.
+     */
+    public function test_get_public_config_typeoflogin(): void {
+        $this->resetAfterTest(true);
+
+        set_config('enablewspasswordlogin', 1);
+        set_config('typeoflogin', api::LOGIN_VIA_APP, 'tool_mobile');
+        $this->assertEquals(api::LOGIN_VIA_APP, api::get_public_config()['typeoflogin']);
+
+        set_config('enablewspasswordlogin', 0);
+        $this->assertEquals(api::LOGIN_VIA_EMBEDDED_BROWSER, api::get_public_config()['typeoflogin']);
+        // The stored value is not changed by the normalisation.
+        $this->assertEquals(api::LOGIN_VIA_APP, get_config('tool_mobile', 'typeoflogin'));
+    }
+
+    /**
+     * Test that the app login moves from "Via the app" only when password login is disabled.
+     */
+    public function test_reset_typeoflogin_without_wspasswordlogin(): void {
+        $this->resetAfterTest(true);
+
+        set_config('enablewspasswordlogin', 1);
+        set_config('typeoflogin', api::LOGIN_VIA_APP, 'tool_mobile');
+        $this->assertFalse(api::reset_typeoflogin_without_wspasswordlogin());
+        $this->assertEquals(api::LOGIN_VIA_APP, get_config('tool_mobile', 'typeoflogin'));
+
+        set_config('enablewspasswordlogin', 0);
+        set_config('typeoflogin', api::LOGIN_VIA_BROWSER, 'tool_mobile');
+        $this->assertFalse(api::reset_typeoflogin_without_wspasswordlogin());
+        $this->assertEquals(api::LOGIN_VIA_BROWSER, get_config('tool_mobile', 'typeoflogin'));
+
+        set_config('typeoflogin', api::LOGIN_VIA_APP, 'tool_mobile');
+        $this->assertTrue(api::reset_typeoflogin_without_wspasswordlogin());
+        $this->assertEquals(api::LOGIN_VIA_EMBEDDED_BROWSER, get_config('tool_mobile', 'typeoflogin'));
+    }
+
     /**
      * Test subscription plan normalisation.
      */

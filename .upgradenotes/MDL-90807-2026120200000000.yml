@@ -1,0 +1,16 @@
+issueNumber: MDL-90807
+notes:
+  core:
+    - message: >-
+        A new admin setting `enablewspasswordlogin` controls whether
+        `login/token.php` accepts a username and password. It is disabled by
+        default on new sites, and `tool_mobile/typeoflogin` now defaults to
+        "Via an embedded browser". On upgrade the endpoint stays enabled unless
+        the mobile app already uses a browser login and no custom web services
+        exist. When disabled, the endpoint returns `invalidlogin`. A security
+        check reports the endpoint when enabled.
+      type: changed
+  tool_mobile:
+    - message: >-
+        `tool_mobile_get_public_config` now returns `enablewspasswordlogin`.
+      type: improved
